@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G-Sites Master - Media Pembelajaran Interaktif</title>
+    <style>
+        :root {
+            --primary: #4285F4; /* Google Blue */
+            --secondary: #EA4335; /* Google Red */
+            --accent: #FBBC05; /* Google Yellow */
+            --success: #34A853; /* Google Green */
+            --bg: #F8F9FA;
+            --text: #202124;
+            --white: #ffffff;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* App-like feel */
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--white);
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .app-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-box {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* MAIN CONTENT AREA */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 80px; /* Space for bottom nav */
+            position: relative;
+        }
+
+        /* SECTION STYLES */
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* CARD STYLES */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary);
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #5f6368;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            width: 100%;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* SIMULATION AREA Styles */
+        .sim-container {
+            border: 2px dashed #ccc;
+            background: #fff;
+            min-height: 200px;
+            border-radius: 8px;
+            padding: 10px;
+            position: relative;
+            margin-top: 15px;
+        }
+        
+        .sim-toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .sim-btn {
+            background: var(--bg);
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .sim-btn:hover { background: #e8f0fe; color: var(--primary); border-color: var(--primary); }
+
+        .sim-element {
+            border: 1px solid transparent;
+            padding: 10px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        .sim-element:hover { border: 1px solid var(--primary); }
+        .sim-placeholder { text-align: center; color: #999; margin-top: 50px; }
+
+        /* QUIZ STYLES */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .quiz-option:hover {
+            background-color: #f1f3f4;
+        }
+
+        .quiz-option.correct { background-color: #d4edda; border-color: var(--success); color: var(--success); }
+        .quiz-option.wrong { background-color: #f8d7da; border-color: var(--secondary); color: var(--secondary); }
+
+        /* BOTTOM NAV */
+        nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 20;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: #9aa0a6;
+            font-size: 0.75rem;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* UTILS */
+        .grid-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .menu-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .menu-item:hover { transform: translateY(-3px); }
+        .menu-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+
+        .modal {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.5);
+            display: none; align-items: center; justify-content: center; z-index: 50;
+        }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 85%; max-width: 400px; text-align: center; }
+
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="app-title">
+            <div class="icon-box">G</div>
+            Sites Master
+        </div>
+        <div style="font-size: 0.8rem; color: #666;">v1.0</div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content">
+        
+        <!-- HOME PAGE -->
+        <div id="home" class="section active">
+            <div class="card" style="background: linear-gradient(135deg, #4285F4, #2b6ad4); color: white; border:none;">
+                <h3>Selamat Datang!</h3>
+                <p style="color: rgba(255,255,255,0.9);">Pelajari cara membuat website profesional tanpa coding menggunakan Google Sites.</p>
+                <button class="btn" style="background: white; color: var(--primary);" onclick="switchTab('materi')">Mulai Belajar</button>
+            </div>
+
+            <h4 style="margin-bottom: 15px; color: #555;">Menu Utama</h4>
+            <div class="grid-menu">
+                <div class="menu-item" onclick="showMaterial(1)">
+                    <span class="menu-icon">📘</span>
+                    <b>Konsep Dasar</b>
+                </div>
+                <div class="menu-item" onclick="showMaterial(2)">
+                    <span class="menu-icon">🎨</span>
+                    <b>Desain & Layout</b>
+                </div>
+                <div class="menu-item" onclick="showMaterial(3)">
+                    <span class="menu-icon">🔗</span>
+                    <b>Integrasi Google</b>
+                </div>
+                <div class="menu-item" onclick="showMaterial(4)">
+                    <span class="menu-icon">🚀</span>
+                    <b>Publikasi</b>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 20px; border-left-color: var(--success);">
+                <h3>Progres Belajar</h3>
+                <p>Selesaikan kuis untuk mendapatkan sertifikat kelulusan.</p>
+                <div style="background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div id="progress-bar" style="background: var(--success); width: 0%; height: 100%;"></div>
+                </div>
+                <small id="progress-text">0% Selesai</small>
+            </div>
+        </div>
+
+        <!-- MATERI PAGE -->
+        <div id="materi" class="section">
+            <h2 style="margin-bottom: 15px;">Daftar Materi</h2>
+            
+            <div id="materi-list">
+                <!-- Content will be injected by JS based on selection -->
+                <div class="card" onclick="openDetail(1)">
+                    <h3>1. Pengenalan Google Sites</h3>
+                    <p>Apa itu Google Sites, kelebihan, dan cara mengaksesnya.</p>
+                    <button class="btn btn-outline">Baca Materi</button>
+                </div>
+                <div class="card" onclick="openDetail(2)">
+                    <h3>2. Antarmuka & Layout</h3>
+                    <p>Mengenal panel Insert, Pages, Themes dan sistem Grid.</p>
+                    <button class="btn btn-outline">Baca Materi</button>
+                </div>
+                <div class="card" onclick="openDetail(3)">
+                    <h3>3. Konten & Integrasi</h3>
+                    <p>Menyematkan YouTube, Drive, Maps, dan Form.</p>
+                    <button class="btn btn-outline">Baca Materi</button>
+                </div>
+                <div class="card" onclick="openDetail(4)">
+                    <h3>4. Publikasi Website</h3>
+                    <p>Mengatur domain, izin akses, dan tombol Publish.</p>
+                    <button class="btn btn-outline">Baca Materi</button>
+                </div>
+            </div>
+
+            <!-- DETAIL VIEW (Hidden by default) -->
+            <div id="materi-detail" style="display: none;">
+                <button class="btn" style="width: auto; margin-bottom: 15px; background: #eee; color: #333;" onclick="closeDetail()">← Kembali</button>
+                <div id="detail-content"></div>
+            </div>
+        </div>
+
+        <!-- SIMULASI PAGE -->
+        <div id="simulasi" class="section">
+            <div class="card" style="border-left-color: var(--accent);">
+                <h3>Simulasi Editor</h3>
+                <p>Cobalah fitur dasar Google Sites di simulator sederhana ini. Klik tombol di bawah untuk menambahkan elemen ke kanvas.</p>
+            </div>
+
+            <div class="sim-toolbar">
+                <button class="sim-btn" onclick="addSimElement('text')">📝 Kotak Teks</button>
+                <button class="sim-btn" onclick="addSimElement('image')">🖼️ Gambar</button>
+                <button class="sim-btn" onclick="addSimElement('button')">🔘 Tombol</button>
+                <button class="sim-btn" onclick="addSimElement('drive')">📂 Drive</button>
+            </div>
+
+            <div class="sim-container" id="canvas">
+                <div class="sim-placeholder">Halaman Website Anda Kosong.<br>Klik tombol di atas untuk mengisi.</div>
+            </div>
+            <button class="btn" style="background: var(--success); margin-top: 10px;" onclick="alert('Website berhasil dipublikasikan! (Simulasi)')">Publikasikan</button>
+        </div>
+
+        <!-- KUIS PAGE -->
+        <div id="kuis" class="section">
+            <div class="card" style="text-align: center;">
+                <h3>Uji Pemahaman</h3>
+                <p>Jawab pertanyaan berikut untuk menguji penguasaan materi Anda.</p>
+                <div id="score-board" style="display:none; margin: 10px 0; font-weight: bold; font-size: 1.2rem; color: var(--primary);">
+                    Nilai Kamu: <span id="final-score">0</span>
+                </div>
+            </div>
+
+            <div id="quiz-container">
+                <!-- Question 1 -->
+                <div class="card quiz-card" id="q1">
+                    <h4>1. Apa fungsi utama Google Sites?</h4>
+                    <button class="quiz-option" onclick="checkAnswer(this, false)">Mengedit Video</button>
+                    <button class="quiz-option" onclick="checkAnswer(this, true)">Membuat Website tanpa coding</button>
+                    <button class="quiz-option" onclick="checkAnswer(this, false)">Membuat Spreadsheet</button>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="card quiz-card" id="q2">
+                    <h4>2. Fitur apa yang digunakan untuk menambah halaman baru?</h4>
+                    <button class="quiz-option" onclick="checkAnswer(this, false)">Insert</button>
+                    <button class="quiz-option" onclick="checkAnswer(this, false)">Themes</button>
+                    <button class="quiz-option" onclick="checkAnswer(this, true)">Pages</button>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="card quiz-card" id="q3">
+                    <h4>3. Bagaimana cara menampilkan Google Forms di website?</h4>
+                    <button class="quiz-option" onclick="checkAnswer(this, true)">Menu Insert > Forms</button>
+                    <button class="quiz-option" onclick="checkAnswer(this, false)">Copy Paste Screenshot</button>
+                    <button class="quiz-option" onclick="checkAnswer(this, false)">Harus bayar plugin</button>
+                </div>
+                
+                 <!-- Question 4 -->
+                 <div class="card quiz-card" id="q4">
+                    <h4>4. Tombol apa yang ditekan agar website bisa dilihat orang lain?</h4>
+                    <button class="quiz-option" onclick="checkAnswer(this, false)">Save</button>
+                    <button class="quiz-option" onclick="checkAnswer(this, true)">Publish</button>
+                    <button class="quiz-option" onclick="checkAnswer(this, false)">Share</button>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="resetQuiz()" style="background: #666;">Ulangi Kuis</button>
+        </div>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav>
+        <div class="nav-item active" onclick="switchTab('home')">
+            <span class="nav-icon">🏠</span>
+            Home
+        </div>
+        <div class="nav-item" onclick="switchTab('materi')">
+            <span class="nav-icon">📚</span>
+            Materi
+        </div>
+        <div class="nav-item" onclick="switchTab('simulasi')">
+            <span class="nav-icon">🎮</span>
+            Simulasi
+        </div>
+        <div class="nav-item" onclick="switchTab('kuis')">
+            <span class="nav-icon">📝</span>
+            Kuis
+        </div>
+    </nav>
+
+    <!-- MODAL -->
+    <div id="modal" class="modal" onclick="this.style.display='none'">
+        <div class="modal-content">
+            <h3 id="modal-title">Info</h3>
+            <p id="modal-body">Pesan</p>
+        </div>
+    </div>
+
+    <script>
+        // DATA MATERI
+        const contentData = {
+            1: `
+                <h3>Konsep Dasar</h3>
+                <p><b>Google Sites</b> adalah platform pembuatan website gratis dari Google. Berbeda dengan WordPress yang kompleks, Sites menggunakan sistem <i>Drag-and-Drop</i>.</p>
+                <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
+                <h4>Kelebihan:</h4>
+                <ul style="margin-left: 20px; margin-bottom: 10px;">
+                    <li>100% Gratis & Tanpa Iklan.</li>
+                    <li>Terintegrasi penuh dengan Google Drive.</li>
+                    <li>Responsif (tampilan otomatis bagus di HP).</li>
+                </ul>
+                <div style="background:#e8f0fe; padding:10px; border-radius:8px; margin-top:10px;">
+                    💡 <b>Tips:</b> Cocok untuk Portofolio, Web Kelas, dan Profil Sekolah.
+                </div>
+            `,
+            2: `
+                <h3>Desain & Layout</h3>
+                <p>Google Sites memiliki 3 menu utama di panel kanan:</p>
+                <ol style="margin-left: 20px; margin-bottom: 15px;">
+                    <li><b>Insert (Sisipkan):</b> Untuk menambah konten (Teks, Gambar, Embed).</li>
+                    <li><b>Pages (Halaman):</b> Untuk mengatur struktur menu navigasi.</li>
+                    <li><b>Themes (Tema):</b> Mengatur warna dan font.</li>
+                </ol>
+                <p>Anda bisa mengubah Header menjadi tipe "Cover" (Besar) atau "Banner" (Sedang).</p>
+            `,
+            3: `
+                <h3>Integrasi Google</h3>
+                <p>Ini adalah kekuatan utama Google Sites. Anda bisa menempelkan file apapun dari akun Google Anda.</p>
+                <br>
+                <b>Contoh Penggunaan:</b>
+                <ul style="margin-left: 20px;">
+                    <li><b>Slides:</b> Untuk materi presentasi otomatis.</li>
+                    <li><b>Forms:</b> Untuk kuis atau absen online.</li>
+                    <li><b>Maps:</b> Untuk denah lokasi sekolah/kantor.</li>
+                    <li><b>YouTube:</b> Video pembelajaran langsung putar di web.</li>
+                </ul>
+            `,
+            4: `
+                <h3>Publikasi</h3>
+                <p>Setelah selesai mendesain, website belum bisa dilihat orang lain sampai Anda klik tombol <b>Publish</b> (Publikasikan).</p>
+                <br>
+                <b>Pengaturan Akses:</b>
+                <p>Anda bisa mengatur apakah website bisa dilihat oleh "Siapa saja (Public)" atau hanya "Orang tertentu" (Private).</p>
+                <br>
+                <b>Custom Domain:</b>
+                <p>Alamat defaultnya adalah <i>sites.google.com/view/namasitus</i>. Namun Anda bisa membeli domain (misal: namasaya.com) dan menghubungkannya.</p>
+            `
+        };
+
+        // NAVIGATION LOGIC
+        function switchTab(tabId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            // Show target section
+            document.getElementById(tabId).classList.add('active');
+            
+            // Update Nav Icons
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            // Simple check to highlight nav based on ID (simplified)
+            const navs = ['home', 'materi', 'simulasi', 'kuis'];
+            const index = navs.indexOf(tabId);
+            if(index !== -1) {
+                document.querySelectorAll('.nav-item')[index].classList.add('active');
+            }
+        }
+
+        function showMaterial(id) {
+            switchTab('materi');
+            openDetail(id);
+        }
+
+        // MATERI DETAIL LOGIC
+        function openDetail(id) {
+            document.getElementById('materi-list').style.display = 'none';
+            document.getElementById('materi-detail').style.display = 'block';
+            document.getElementById('detail-content').innerHTML = contentData[id];
+            window.scrollTo(0,0);
+        }
+
+        function closeDetail() {
+            document.getElementById('materi-list').style.display = 'block';
+            document.getElementById('materi-detail').style.display = 'none';
+        }
+
+        // SIMULATION LOGIC
+        function addSimElement(type) {
+            const canvas = document.getElementById('canvas');
+            const placeholder = document.querySelector('.sim-placeholder');
+            if(placeholder) placeholder.style.display = 'none';
+
+            let el = document.createElement('div');
+            el.className = 'sim-element';
+            
+            if (type === 'text') {
+                el.innerHTML = '<h3>Judul Baru</h3><p>Klik untuk mengedit teks ini...</p>';
+                el.style.background = '#fff';
+            } else if (type === 'image') {
+                el.innerHTML = '<div style="background:#eee; height:100px; display:flex; align-items:center; justify-content:center; color:#888;">🖼️ Placeholder Gambar</div>';
+            } else if (type === 'button') {
+                el.innerHTML = '<button style="background:var(--primary); color:white; border:none; padding:8px 15px; border-radius:20px;">Tombol Link</button>';
+                el.style.textAlign = 'center';
+            } else if (type === 'drive') {
+                el.innerHTML = '<div style="border:1px solid #ccc; padding:10px; border-radius:5px; display:flex; gap:10px; align-items:center;">📂 <span>File Materi.pdf</span></div>';
+            }
+
+            // Click to remove (simulate delete)
+            el.onclick = function() {
+                if(confirm('Hapus elemen ini?')) this.remove();
+            };
+
+            canvas.appendChild(el);
+        }
+
+        // QUIZ LOGIC
+        let score = 0;
+        let answered = 0;
+        const totalQuestions = 4;
+
+        function checkAnswer(btn, isCorrect) {
+            const parent = btn.parentElement;
+            // Disable all buttons in this card
+            const buttons = parent.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                score += 25;
+            } else {
+                btn.classList.add('wrong');
+                // Highlight the correct one
+                buttons.forEach(b => {
+                    if (b.getAttribute('onclick').includes('true')) b.classList.add('correct');
+                });
+            }
+            answered++;
+            updateProgress();
+
+            if(answered === totalQuestions) {
+                document.getElementById('score-board').style.display = 'block';
+                document.getElementById('final-score').innerText = score;
+            }
+        }
+
+        function updateProgress() {
+            const percent = (answered / totalQuestions) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = percent + '% Selesai (Kuis)';
+        }
+
+        function resetQuiz() {
+            score = 0;
+            answered = 0;
+            document.getElementById('score-board').style.display = 'none';
+            document.getElementById('progress-bar').style.width = '0%';
+            
+            const buttons = document.querySelectorAll('.quiz-option');
+            buttons.forEach(b => {
+                b.disabled = false;
+                b.classList.remove('correct', 'wrong');
+            });
+        }
+    </script>
+</body>
+</html>
